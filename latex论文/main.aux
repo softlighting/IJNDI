@@ -1,0 +1,221 @@
+\relax 
+\providecommand\hyper@newdestlabel[2]{}
+\providecommand*\HyPL@Entry[1]{}
+\citation{crime_prediction_survey}
+\citation{crime_hotspot_1,crime_hotspot_2}
+\citation{nyc_crime_system,chicago_crime_system}
+\citation{stgnn_crime_1,stgnn_crime_2}
+\citation{stgcn,dcrnn,astgcn}
+\citation{backdoor_survey}
+\citation{false_safe_zone_concept}
+\citation{gnn_backdoor_1,gnn_backdoor_2}
+\citation{traffic_attack_1,traffic_attack_2}
+\citation{crime_characteristics}
+\HyPL@Entry{0<</S/D>>}
+\providecommand \oddpage@label [2]{}
+\@writefile{toc}{\contentsline {section}{\numberline {I}Introduction}{1}{section.1}\protected@file@percent }
+\newlabel{sec:introduction}{{I}{1}{Introduction}{section.1}{}}
+\citation{backdoor_tradeoff}
+\citation{stgnn_survey}
+\citation{lstm_stgcn}
+\citation{spatial_attention}
+\citation{temporal_attention}
+\citation{hypergraph_crime}
+\citation{hybrid_lstm_stgcn}
+\citation{sthgnn}
+\citation{uncertainty_stgnn}
+\citation{trustworthy_assumption}
+\citation{backdoor_cv,backdoor_nlp}
+\citation{gnn_backdoor_survey}
+\@writefile{toc}{\contentsline {section}{\numberline {II}Related Work}{2}{section.2}\protected@file@percent }
+\newlabel{sec:related_work}{{II}{2}{Related Work}{section.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {II-A}}Spatiotemporal Graph Neural Networks for Crime Prediction}{2}{subsection.2.1}\protected@file@percent }
+\citation{subgraph_trigger_1,subgraph_trigger_2}
+\citation{feature_trigger_1}
+\citation{unnoticeable_backdoor}
+\citation{one_to_many}
+\citation{topology_anomaly}
+\citation{st_security_survey}
+\citation{traffic_poison_blackbox}
+\citation{mts_backdoor}
+\citation{pattern_steering}
+\citation{anomaly_defense}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {II-B}}Backdoor Attacks on Graph Neural Networks}{3}{subsection.2.2}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces  backdoor attack in Urban Crime Prediction Systems}}{3}{figure.1}\protected@file@percent }
+\newlabel{fig:backdoor-attack}{{1}{3}{backdoor attack in Urban Crime Prediction Systems}{figure.1}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {II-C}}Security in Spatiotemporal Forecasting}{3}{subsection.2.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {II-D}}Summary and Distinction}{3}{subsection.2.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {III}Preliminaries}{4}{section.3}\protected@file@percent }
+\newlabel{sec:preliminaries}{{III}{4}{Preliminaries}{section.3}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {III-A}}Spatiotemporal Crime Prediction Task}{4}{subsection.3.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {\mbox  {III-A}1}Notation and Graph Construction}{4}{subsubsection.3.1.1}\protected@file@percent }
+\newlabel{eq:adjacency}{{1}{4}{Notation and Graph Construction}{equation.3.1}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {\mbox  {III-A}2}Temporal Crime Data Representation}{4}{subsubsection.3.1.2}\protected@file@percent }
+\newlabel{eq:feature_vector}{{2}{4}{Temporal Crime Data Representation}{equation.3.2}{}}
+\newlabel{eq:dataset}{{3}{4}{Temporal Crime Data Representation}{equation.3.3}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {\mbox  {III-A}3}Prediction Task Formulation}{4}{subsubsection.3.1.3}\protected@file@percent }
+\newlabel{eq:prediction_task}{{4}{4}{Prediction Task Formulation}{equation.3.4}{}}
+\newlabel{eq:sample}{{5}{4}{Prediction Task Formulation}{equation.3.5}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {\mbox  {III-A}4}Training Objective}{4}{subsubsection.3.1.4}\protected@file@percent }
+\newlabel{eq:mae_loss}{{6}{4}{Training Objective}{equation.3.6}{}}
+\newlabel{eq:mse_loss}{{7}{4}{Training Objective}{equation.3.7}{}}
+\newlabel{eq:training_objective}{{8}{4}{Training Objective}{equation.3.8}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {III-B}}Threat Model}{4}{subsection.3.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {\mbox  {III-B}1}Attack Objective}{4}{subsubsection.3.2.1}\protected@file@percent }
+\newlabel{eq:attack_objective}{{9}{4}{Attack Objective}{equation.3.9}{}}
+\newlabel{eq:clean_performance}{{10}{4}{Attack Objective}{equation.3.10}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {\mbox  {III-B}2}Adversary's Capabilities and Knowledge}{5}{subsubsection.3.2.2}\protected@file@percent }
+\newlabel{eq:poisoning_rate}{{11}{5}{Adversary's Capabilities and Knowledge}{equation.3.11}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {\mbox  {III-B}3}Stealth Constraints}{5}{subsubsection.3.2.3}\protected@file@percent }
+\newlabel{eq:perturbation_bound}{{12}{5}{Stealth Constraints}{equation.3.12}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {III-C}}Backdoor Attack Problem Formulation}{5}{subsection.3.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {\mbox  {III-C}1}Trigger Function and Poisoned Sample Construction}{5}{subsubsection.3.3.1}\protected@file@percent }
+\newlabel{eq:trigger_function}{{13}{5}{Trigger Function and Poisoned Sample Construction}{equation.3.13}{}}
+\newlabel{eq:poisoned_sample}{{14}{5}{Trigger Function and Poisoned Sample Construction}{equation.3.14}{}}
+\newlabel{eq:manipulated_target}{{15}{5}{Trigger Function and Poisoned Sample Construction}{equation.3.15}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {\mbox  {III-C}2}Optimization Objective}{5}{subsubsection.3.3.2}\protected@file@percent }
+\newlabel{eq:inner_optimization}{{16}{5}{Optimization Objective}{equation.3.16}{}}
+\newlabel{eq:outer_optimization}{{17}{5}{Optimization Objective}{equation.3.17}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {\mbox  {III-C}3}Evaluation Metrics}{5}{subsubsection.3.3.3}\protected@file@percent }
+\newlabel{eq:asr}{{18}{5}{Evaluation Metrics}{equation.3.18}{}}
+\newlabel{eq:clean_mae}{{19}{5}{Evaluation Metrics}{equation.3.19}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {IV}Methodology}{5}{section.4}\protected@file@percent }
+\newlabel{sec:methodology}{{IV}{5}{Methodology}{section.4}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IV-A}}Framework Overview}{5}{subsection.4.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {\mbox  {IV-A}1}Design Philosophy}{5}{subsubsection.4.1.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {\mbox  {IV-A}2}Attack Overview}{6}{subsubsection.4.1.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IV-B}}Temporal Progressive Trigger Design}{6}{subsection.4.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {\mbox  {IV-B}1}Design Rationale}{6}{subsubsection.4.2.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {\mbox  {IV-B}2}Trigger Specification}{6}{subsubsection.4.2.2}\protected@file@percent }
+\newlabel{eq:monotonicity}{{20}{6}{Trigger Specification}{equation.4.20}{}}
+\newlabel{eq:temporal_trigger}{{21}{6}{Trigger Specification}{equation.4.21}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {\mbox  {IV-B}3}Default Configuration}{6}{subsubsection.4.2.3}\protected@file@percent }
+\newlabel{eq:default_schedule}{{22}{6}{Default Configuration}{equation.4.22}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IV-C}}Spatial Coordinated Trigger Design}{6}{subsection.4.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {\mbox  {IV-C}1}Design Rationale}{6}{subsubsection.4.3.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {\mbox  {IV-C}2}Trigger Specification}{6}{subsubsection.4.3.2}\protected@file@percent }
+\newlabel{eq:neighborhood}{{23}{6}{Trigger Specification}{equation.4.23}{}}
+\newlabel{eq:spatial_schedule}{{24}{6}{Trigger Specification}{equation.4.24}{}}
+\newlabel{eq:spatial_trigger}{{25}{6}{Trigger Specification}{equation.4.25}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {\mbox  {IV-C}3}Default Configuration}{7}{subsubsection.4.3.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IV-D}}Progressive Poisoning Strategy}{7}{subsection.4.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {\mbox  {IV-D}1}Trigger Timestamp Selection}{7}{subsubsection.4.4.1}\protected@file@percent }
+\newlabel{eq:timestamp_selection}{{26}{7}{Trigger Timestamp Selection}{equation.4.26}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {\mbox  {IV-D}2}Poisoned Sample Construction}{7}{subsubsection.4.4.2}\protected@file@percent }
+\newlabel{eq:input_modification}{{27}{7}{Poisoned Sample Construction}{equation.4.27}{}}
+\newlabel{eq:label_modification}{{28}{7}{Poisoned Sample Construction}{equation.4.28}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {\mbox  {IV-D}3}Poisoning Rate Control}{7}{subsubsection.4.4.3}\protected@file@percent }
+\newlabel{eq:poisoning_rate_calc}{{29}{7}{Poisoning Rate Control}{equation.4.29}{}}
+\@writefile{loa}{\contentsline {algocf}{\numberline {1}{\ignorespaces Spatiotemporal Progressive Backdoor Attack (SPBA)}}{7}{algocf.1}\protected@file@percent }
+\newlabel{alg:spba}{{1}{7}{Attack Algorithm}{algocf.1}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IV-E}}Attack Algorithm}{7}{subsection.4.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {\mbox  {IV-E}1}Complexity Analysis}{7}{subsubsection.4.5.1}\protected@file@percent }
+\newlabel{eq:complexity}{{30}{7}{Complexity Analysis}{equation.4.30}{}}
+\citation{stgcn}
+\citation{dcrnn}
+\citation{graphwavenet}
+\citation{astgcn}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {\mbox  {IV-E}2}Attack Activation at Inference Time}{8}{subsubsection.4.5.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {V}Experiments}{8}{section.5}\protected@file@percent }
+\newlabel{sec:experiments}{{V}{8}{Experiments}{section.5}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {V-A}}Experimental Setup}{8}{subsection.5.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {\mbox  {V-A}1}Datasets}{8}{subsubsection.5.1.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {\mbox  {V-A}2}Target Models}{8}{subsubsection.5.1.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {\mbox  {V-A}3}Attack Configuration}{8}{subsubsection.5.1.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {V-B}}Evaluation Metrics}{8}{subsection.5.2}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {I}{\ignorespaces Main experimental results: Attack performance across different STGNN models with Strong trigger and 5\% poisoning rate.}}{9}{table.1}\protected@file@percent }
+\newlabel{tab:main_results}{{I}{9}{Main experimental results: Attack performance across different STGNN models with Strong trigger and 5\% poisoning rate}{table.1}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {V-C}}Main Results}{9}{subsection.5.3}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces Caption}}{9}{figure.2}\protected@file@percent }
+\newlabel{fig:main-results}{{2}{9}{Caption}{figure.2}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {\mbox  {V-C}1}Attack Effectiveness}{9}{subsubsection.5.3.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {\mbox  {V-C}2}Stealth Preservation}{9}{subsubsection.5.3.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {\mbox  {V-C}3}Cross-Architecture Generalization}{9}{subsubsection.5.3.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {V-D}}Ablation Studies}{9}{subsection.5.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {\mbox  {V-D}1}Trigger Design Ablation}{9}{subsubsection.5.4.1}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces Caption}}{10}{figure.3}\protected@file@percent }
+\newlabel{fig:ablation-results}{{3}{10}{Caption}{figure.3}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {II}{\ignorespaces Ablation study: Impact of different trigger designs on attack effectiveness.}}{10}{table.2}\protected@file@percent }
+\newlabel{tab:ablation_trigger}{{II}{10}{Ablation study: Impact of different trigger designs on attack effectiveness}{table.2}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {\mbox  {V-D}2}Poisoning Rate and Trigger Strength Sensitivity}{10}{subsubsection.5.4.2}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces Caption}}{10}{figure.4}\protected@file@percent }
+\newlabel{fig:sensitivity-results}{{4}{10}{Caption}{figure.4}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {III}{\ignorespaces Parameter sensitivity analysis: ASR under different poisoning rates and trigger strengths.}}{10}{table.3}\protected@file@percent }
+\newlabel{tab:sensitivity}{{III}{10}{Parameter sensitivity analysis: ASR under different poisoning rates and trigger strengths}{table.3}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {V-E}}False Safe Zone Visualization}{10}{subsection.5.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {\mbox  {V-E}1}Time Series Analysis}{10}{subsubsection.5.5.1}\protected@file@percent }
+\citation{spectral_defense}
+\@writefile{lof}{\contentsline {figure}{\numberline {5}{\ignorespaces Caption}}{11}{figure.5}\protected@file@percent }
+\newlabel{fig:timeseries}{{5}{11}{Caption}{figure.5}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {IV}{\ignorespaces Time series comparison demonstrating false safe zone creation. The trigger is activated at T-4, causing predictions to diverge sharply from ground truth while actual crime levels remain high.}}{11}{table.4}\protected@file@percent }
+\newlabel{tab:timeseries}{{IV}{11}{Time series comparison demonstrating false safe zone creation. The trigger is activated at T-4, causing predictions to diverge sharply from ground truth while actual crime levels remain high}{table.4}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {\mbox  {V-E}2}Implications for Public Safety Infrastructure}{11}{subsubsection.5.5.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {V-F}}Defense Evaluation}{11}{subsection.5.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {\mbox  {V-F}1}Statistical Anomaly Detection}{11}{subsubsection.5.6.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {\mbox  {V-F}2}Spectral-based Defense}{11}{subsubsection.5.6.2}\protected@file@percent }
+\citation{activation_clustering}
+\citation{fine_pruning}
+\citation{fgsm}
+\@writefile{lot}{\contentsline {table}{\numberline {V}{\ignorespaces Defense evaluation: Fine-pruning results at different pruning ratios.}}{12}{table.5}\protected@file@percent }
+\newlabel{tab:defense_pruning}{{V}{12}{Defense evaluation: Fine-pruning results at different pruning ratios}{table.5}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {\mbox  {V-F}3}Activation Clustering}{12}{subsubsection.5.6.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {\mbox  {V-F}4}Fine-pruning Defense}{12}{subsubsection.5.6.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {\mbox  {V-F}5}Adversarial Training}{12}{subsubsection.5.6.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {\mbox  {V-F}6}Summary of Defense Evaluation}{12}{subsubsection.5.6.6}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {VI}{\ignorespaces Summary of defense effectiveness against SPBA.}}{12}{table.6}\protected@file@percent }
+\newlabel{tab:defense_summary}{{VI}{12}{Summary of defense effectiveness against SPBA}{table.6}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {VI}Discussion}{12}{section.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VI-A}}Security Implications}{12}{subsection.6.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VI-B}}Limitations and Future Work}{12}{subsection.6.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {VII}Conclusion}{12}{section.7}\protected@file@percent }
+\newlabel{sec:conclusion}{{VII}{12}{Conclusion}{section.7}{}}
+\bibstyle{IEEEtran}
+\bibdata{references}
+\bibcite{crime_prediction_survey}{1}
+\bibcite{crime_hotspot_1}{2}
+\bibcite{crime_hotspot_2}{3}
+\bibcite{nyc_crime_system}{4}
+\bibcite{chicago_crime_system}{5}
+\bibcite{stgnn_crime_1}{6}
+\bibcite{stgnn_crime_2}{7}
+\bibcite{stgcn}{8}
+\bibcite{dcrnn}{9}
+\bibcite{astgcn}{10}
+\bibcite{backdoor_survey}{11}
+\bibcite{false_safe_zone_concept}{12}
+\bibcite{gnn_backdoor_1}{13}
+\bibcite{gnn_backdoor_2}{14}
+\bibcite{traffic_attack_1}{15}
+\bibcite{traffic_attack_2}{16}
+\bibcite{crime_characteristics}{17}
+\bibcite{backdoor_tradeoff}{18}
+\bibcite{stgnn_survey}{19}
+\bibcite{lstm_stgcn}{20}
+\bibcite{spatial_attention}{21}
+\bibcite{temporal_attention}{22}
+\bibcite{hypergraph_crime}{23}
+\bibcite{hybrid_lstm_stgcn}{24}
+\bibcite{sthgnn}{25}
+\bibcite{uncertainty_stgnn}{26}
+\bibcite{trustworthy_assumption}{27}
+\@writefile{toc}{\contentsline {section}{References}{13}{section*.2}\protected@file@percent }
+\bibcite{backdoor_cv}{28}
+\bibcite{backdoor_nlp}{29}
+\bibcite{gnn_backdoor_survey}{30}
+\bibcite{subgraph_trigger_1}{31}
+\bibcite{subgraph_trigger_2}{32}
+\bibcite{feature_trigger_1}{33}
+\bibcite{unnoticeable_backdoor}{34}
+\bibcite{one_to_many}{35}
+\bibcite{topology_anomaly}{36}
+\bibcite{st_security_survey}{37}
+\bibcite{traffic_poison_blackbox}{38}
+\bibcite{mts_backdoor}{39}
+\bibcite{pattern_steering}{40}
+\bibcite{anomaly_defense}{41}
+\bibcite{graphwavenet}{42}
+\bibcite{spectral_defense}{43}
+\bibcite{activation_clustering}{44}
+\bibcite{fine_pruning}{45}
+\bibcite{fgsm}{46}
+\gdef \@abspage@last{14}

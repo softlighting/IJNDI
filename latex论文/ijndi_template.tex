@@ -1,0 +1,153 @@
+\documentclass[11pt]{article}
+
+\usepackage[a4paper,margin=1in]{geometry}
+\usepackage{fontspec}
+\setmainfont{Times New Roman}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{algorithm}
+\usepackage{algorithmic}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[hidelinks]{hyperref}
+\usepackage{authblk}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{setspace}
+\usepackage{titlesec}
+
+\setstretch{1.08}
+\titleformat{\section}{\large\bfseries}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection.}{0.5em}{}
+\titleformat{\subsubsection}{\normalsize\itshape}{\thesubsubsection.}{0.5em}{}
+
+\newcommand{\journalname}{International Journal of Network Dynamics and Intelligence}
+\newcommand{\articletype}{Article}
+
+\begin{document}
+
+\noindent{\large\bfseries \journalname}
+
+\vspace{0.5em}
+\noindent\articletype
+
+\vspace{1.5em}
+\begin{center}
+{\LARGE\bfseries Manuscript Title: Concise, Specific, and Relevant to Network Dynamics and Intelligence\par}
+\vspace{1em}
+Author One\textsuperscript{1},
+Author Two\textsuperscript{1},
+Author Three\textsuperscript{2,*}
+
+\vspace{0.8em}
+\textsuperscript{1} Department, University, City Postal Code, Country\\
+\textsuperscript{2} Department, University, City Postal Code, Country\\
+\textsuperscript{*} Correspondence: corresponding.author@example.com
+\end{center}
+
+\vspace{1em}
+\noindent\textbf{Received:} Day Month Year \\
+\textbf{Accepted:} Day Month Year \\
+\textbf{Published:} Day Month Year
+
+\vspace{1em}
+\noindent\textbf{Abstract:}
+IJNDI requires an abstract of up to 250 words. For original articles, the journal recommends a structured abstract covering objectives, methods, results, and conclusion. Write a compact summary of the research purpose, principal findings, and major conclusions without detailed experimental values. This template is intended for initial submission and follows the journal's published article order and author-guideline requirements.
+
+\vspace{0.8em}
+\noindent\textbf{Keywords:} keyword one; keyword two; keyword three; keyword four
+
+\section{Introduction}
+
+Introduce the research background, motivation, problem statement, and major contributions. IJNDI uses numbered citations in square brackets, placed before punctuation, for example \cite{example2026}. Published IJNDI articles typically start with a journal header, article type, title, author affiliations, correspondence, received/accepted/published dates, abstract, and keywords.
+
+\section{Methods}
+
+Describe the proposed method, model, data, experimental protocol, and evaluation metrics. Figures and tables should appear near the place where they are first cited and should be numbered in citation order.
+
+\subsection{Problem Formulation}
+
+Define the research problem and notation. Equations can be written as follows:
+\begin{equation}
+    \mathcal{L}(\theta)=\frac{1}{N}\sum_{i=1}^{N}\ell(f_\theta(x_i),y_i).
+    \label{eq:objective}
+\end{equation}
+
+\subsection{Algorithm}
+
+\begin{algorithm}[ht]
+\caption{Example Algorithm}
+\label{alg:example}
+\begin{algorithmic}[1]
+\REQUIRE Input data $X$, model parameter $\theta$
+\ENSURE Trained model parameter $\theta^\star$
+\STATE Initialize $\theta$
+\FOR{each training epoch}
+    \STATE Update $\theta$ by minimizing Eq.~\eqref{eq:objective}
+\ENDFOR
+\STATE \textbf{return} $\theta^\star$
+\end{algorithmic}
+\end{algorithm}
+
+\section{Results}
+
+Report the main experimental or analytical findings. Avoid duplicating the same information in text and tables.
+
+\begin{table}[ht]
+\centering
+\caption{Example table title describing the content and purpose.}
+\label{tab:example}
+\begin{tabular}{lccc}
+\toprule
+Method & Metric 1 & Metric 2 & Metric 3 \\
+\midrule
+Baseline & 0.00 & 0.00 & 0.00 \\
+Proposed & 0.00 & 0.00 & 0.00 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[ht]
+\centering
+\fbox{\rule{0pt}{1.5in}\rule{0.85\linewidth}{0pt}}
+\caption{Example figure legend. Put figure captions below figures and explain symbols, arrows, and subfigures where applicable.}
+\label{fig:example}
+\end{figure}
+
+\section{Discussion}
+
+Interpret the results, compare with related work, analyze limitations, and discuss broader implications for network dynamics and intelligence.
+
+\section{Conclusion}
+
+Summarize the main findings and future work. Keep this section concise and directly tied to the paper's contributions.
+
+\section*{Supplementary Materials}
+
+State whether supplementary materials are available. If none, write ``Not applicable.''
+
+\section*{Author Contributions}
+
+Author One: conceptualization, methodology, writing--original draft preparation. Author Two: data curation, software, validation. Author Three: supervision, writing--review and editing. All authors have read and agreed to the submitted version of the manuscript.
+
+\section*{Funding}
+
+This research received no external funding.
+
+\section*{Data Availability Statement}
+
+The data and code supporting the findings of this study are available from the corresponding author upon reasonable request.
+
+\section*{Acknowledgments}
+
+The authors thank all individuals and institutions that provided administrative or technical support.
+
+\section*{Conflicts of Interest}
+
+The authors declare no conflict of interest.
+
+\bibliographystyle{unsrtnat}
+\bibliography{ijndi_template}
+
+\end{document}

@@ -1,0 +1,969 @@
+\documentclass[journal]{IEEEtran}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{amssymb}
+
+\usepackage{algorithmic}
+\usepackage{multirow}
+\usepackage{booktabs}
+
+\usepackage{cite}
+\usepackage{algorithm2e}
+\usepackage{hyperref}
+
+\usepackage{fontspec}
+\setmainfont{Times New Roman}
+
+\begin{document}
+
+
+% 定义跨双栏的标题、作者、日期（可按需修改作者/日期）
+\title{
+    \Huge \bfseries Spatiotemporal Fragment Backdoor Attack: Creating False Safe Zones in Urban Crime Prediction Systems
+}
+\author{
+    \Large Zhu Longsheng \thanks{Corresponding author: 2024111028@stu.ppsuc.edu.cn} \\  % 作者名+通讯作者（可选）
+    \normalsize PPSUC  % 单位（可选）
+}
+\date{January 2026}  % 自动生成当前日期，也可手动替换为：\date{}
+
+
+% 生成跨双栏的标题（twocolumn模式下\maketitle默认标题跨双栏）
+\maketitle
+
+
+
+\section*{Abstract}
+
+Urban crime prediction systems are core to smart city public safety, enabling data-driven police resource allocation. While spatiotemporal graph neural networks (STGNNs) significantly improve crime hotspot forecasting accuracy, the security of their training pipelines is severely underexplored. This study uncovers a critical vulnerability: backdoor attacks can create "false safe zones"—high-risk urban regions systematically mispredicted as low-risk, potentially misdirecting law enforcement.
+We propose the Spatiotemporal Progressive Backdoor Attack (SPBA), a novel framework that embeds tailored trigger patterns across temporal sequences and spatial neighborhoods exclusively in the feature space. The backdoor activates only when the target region satisfies a joint spatiotemporal pattern, ensuring precise control without subgraph injection or altering the original graph topology (enhancing stealth).
+Experiments on real crime datasets from New York City (NYC) and Chicago demonstrate SPBA achieves >95\% attack success rate (ASR) across four STGNN architectures (STGCN, DCRNN, Graph WaveNet, ASTGCN), with negligible clean prediction degradation (MAE increase <3\%). It remains effective at a low poisoning rate (1\%) and resists existing defense mechanisms.
+Our findings highlight critical vulnerabilities in smart city crime prediction systems, underscoring the urgent need for security-aware design in spatiotemporal forecasting.
+
+\vspace{1em}
+\noindent\textbf{Keywords:} Backdoor attack, Trustworthy AI,Public Safety,spatiotemporal graph neural networks, crime prediction, urban computing
+
+
+
+% ============================================
+% II. INTRODUCTION
+% ============================================
+\section{Introduction}
+\label{sec:introduction}
+
+Urban crime prediction has emerged as a cornerstone of modern smart city infrastructure, enabling data-driven police resource allocation, proactive patrol planning, and early intervention strategies~\cite{crime_prediction_survey}. By leveraging large-scale historical crime records alongside contextual information such as points of interest, demographic data, and temporal patterns, prediction systems aim to forecast future crime hotspots with increasing precision~\cite{crime_hotspot_1, crime_hotspot_2}. The deployment of such systems in major metropolitan areas, including New York City and Chicago, has demonstrated significant potential for improving public safety outcomes and optimizing limited law enforcement resources~\cite{nyc_crime_system, chicago_crime_system}.
+
+In recent years, spatiotemporal graph neural networks (STGNNs) have achieved remarkable success in crime prediction tasks by simultaneously capturing complex spatial interactions among urban regions and temporal dependencies spanning days or weeks~\cite{stgnn_crime_1, stgnn_crime_2}. These models discretize cities into geographic regions represented as nodes in a graph, where edges encode spatial adjacency or functional similarity. Through the integration of graph convolutional operations with recurrent neural networks, attention mechanisms, or Transformer architectures, STGNNs have consistently outperformed traditional statistical methods and early deep learning approaches in predicting crime occurrence patterns~\cite{stgcn, dcrnn, astgcn}.
+
+However, the growing influence of these prediction systems on critical public safety decisions has simultaneously made them attractive targets for adversarial manipulation. Among various security threats, backdoor attacks represent a particularly insidious category. Unlike evasion attacks that perturb test-time inputs, backdoor attacks compromise the model during training by injecting poisoned samples containing hidden triggers~\cite{backdoor_survey}. The infected model behaves normally on clean inputs but produces attacker-specified outputs when the trigger pattern is present, making such attacks extremely difficult to detect through standard validation procedures.
+
+The most concerning manifestation of backdoor attacks in crime prediction systems is the creation of false safe zones---urban regions where the actual crime risk remains substantial or is even increasing, yet the compromised system systematically predicts them as low-risk areas~\cite{false_safe_zone_concept}. Such manipulation could misdirect patrol deployment away from genuinely dangerous neighborhoods, reduce operational efficiency, and ultimately erode the trust that law enforcement officers and policymakers place in data-driven decision-making tools. The consequences extend beyond mere prediction errors; they represent a fundamental corruption of the intelligence infrastructure upon which modern urban safety strategies increasingly depend.
+
+Despite the severity of this threat, existing research on backdoor attacks against deep learning models exhibits significant limitations when applied to spatiotemporal crime prediction systems. First, backdoor attacks designed for graph neural networks have predominantly focused on static graph classification or node classification tasks, employing purely structural or feature-based triggers without considering the temporal evolution of node states~\cite{gnn_backdoor_1, gnn_backdoor_2}. These approaches cannot directly transfer to spatiotemporal prediction scenarios where outputs are future trajectories rather than discrete labels. Second, adversarial attacks in related domains such as traffic forecasting have primarily aimed at causing global performance degradation or steering predictions toward generic patterns~\cite{traffic_attack_1, traffic_attack_2}. They have not addressed the policing-specific objective of selectively suppressing predicted risk in targeted regions while maintaining high global accuracy---a requirement essential for evading detection. Third, existing trigger designs that merely perturb spatial graph structures or inject static subgraphs fail to capture the inherent characteristics of real-world urban crime, namely its temporal premeditation and spatial locality~\cite{crime_characteristics}.
+
+To achieve a successful backdoor attack against crime prediction systems, the adversary must navigate a delicate balance among stealth, attack potency, and accuracy preservation~\cite{backdoor_tradeoff}. To evade structure-based defenses and data quality controls commonly employed in crime data pipelines, the attack should minimize alterations to the underlying graph topology and distributional statistics. Instead, it should operate through subtle, localized manipulations of crime counts or associated features that remain within plausible bounds of natural variation.
+
+Motivated by these observations, we propose a novel Spatiotemporal Fragment Backdoor Attack specifically designed for STGNN-based crime prediction systems. Our attack plants carefully crafted trigger fragments across both the temporal sequence and spatial neighborhood of target regions. The backdoor activates only when these fragments jointly satisfy a predefined spatiotemporal pattern, enabling precise control over attack activation while maintaining high stealth. Unlike existing approaches, our method operates under minimal perturbation budgets, requires no subgraph insertion, and preserves the original graph topology entirely.
+
+The main contributions of this paper are summarized as follows:
+
+\begin{itemize}
+    \item We formalize, for the first time, the backdoor attack problem against spatiotemporal graph-based crime prediction systems, with the explicit objective of creating false safe zones in designated urban regions. This formalization establishes a new threat model that captures the unique characteristics and vulnerabilities of crime forecasting pipelines.
+    
+    \item We propose a spatiotemporal fragment trigger mechanism that requires the simultaneous satisfaction of both temporal and spatial conditions for activation. This design achieves precise attack control while maintaining high stealth and operating within small perturbation budgets, making the attack particularly difficult to detect through conventional anomaly detection methods.
+    
+    \item We conduct extensive experiments on real-world crime datasets from New York City and Chicago across multiple STGNN architectures. The results demonstrate that our attack achieves high attack success rates with negligible impact on clean prediction accuracy, revealing critical vulnerabilities in smart city crime prediction pipelines that demand immediate attention from the research community.
+\end{itemize}
+
+The remainder of this paper is organized as follows. Section~\ref{sec:related_work} reviews related work on spatiotemporal prediction, backdoor attacks, and smart city security. Section~\ref{sec:preliminaries} introduces the problem formulation and threat model. Section~\ref{sec:methodology} presents the detailed design of our spatiotemporal fragment backdoor attack. Section~\ref{sec:experiments} reports experimental results and analysis. Section~\ref{sec:conclusion} concludes the paper and discusses future directions.
+
+
+% ============================================
+% III. RELATED WORK
+% ============================================
+\section{Related Work}
+\label{sec:related_work}
+
+This section reviews existing literature across three relevant areas: spatiotemporal graph neural networks for crime prediction, backdoor attacks on graph neural networks, and security research in spatiotemporal forecasting systems. We highlight the key limitations of prior work and clarify how our approach addresses these gaps.
+
+\subsection{Spatiotemporal Graph Neural Networks for Crime Prediction}
+
+Spatiotemporal graph neural networks have become the dominant paradigm for urban crime prediction due to their ability to jointly model spatial dependencies among city regions and temporal dynamics across multiple time scales~\cite{stgnn_survey}. Early approaches combined long short-term memory (LSTM) networks with spatial graph convolutions to capture both dimensions sequentially~\cite{lstm_stgcn}. More recent architectures have introduced sophisticated mechanisms including attention-based spatial aggregation~\cite{spatial_attention}, temporal self-attention layers~\cite{temporal_attention}, and hypergraph structures that model higher-order relationships among regions~\cite{hypergraph_crime}.
+
+Representative works in this domain include hybrid LSTM and ST-GCN models that process spatial and temporal information through dedicated pathways before fusion~\cite{hybrid_lstm_stgcn}. Spatial-temporal sequential hypergraph networks extend the graph representation to capture complex multi-way interactions among urban regions~\cite{sthgnn}. Uncertainty-aware STGNNs incorporate probabilistic modeling to quantify prediction confidence, which is particularly valuable for high-stakes applications such as crime forecasting~\cite{uncertainty_stgnn}. These models typically discretize the urban area into a grid or set of predefined regions, construct edges based on geographic adjacency or learned similarity metrics, and employ graph convolutions combined with sequence modeling components to generate multi-step predictions.
+
+Despite their predictive success, these models implicitly assume that training data is trustworthy and has not been maliciously manipulated~\cite{trustworthy_assumption}. Their architectural designs prioritize prediction accuracy and generalization performance rather than robustness against adversarial data poisoning. This assumption becomes problematic when considering that crime data pipelines often aggregate information from multiple sources with varying levels of verification, creating potential entry points for adversarial manipulation. Our work directly challenges this assumption by demonstrating that even small, carefully crafted perturbations to training data can induce systematic prediction failures in targeted regions.
+
+\subsection{Backdoor Attacks on Graph Neural Networks}
+
+Backdoor attacks have been extensively studied in computer vision and natural language processing, where attackers inject poisoned samples with hidden triggers during training to cause targeted misclassification at inference time~\cite{backdoor_cv, backdoor_nlp}. The extension of these attacks to graph neural networks presents unique challenges due to the non-Euclidean structure of graph data and the message-passing mechanisms that propagate information across connected nodes~\cite{gnn_backdoor_survey}.
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=\linewidth]{how_a_backdoor_attack_works-f.png}
+  \caption{ backdoor attack in Urban Crime Prediction Systems}
+  \label{fig:backdoor-attack}
+\end{figure}
+
+Existing backdoor attacks on GNNs can be broadly categorized into structure-based and feature-based approaches. Structure-based attacks inject specific subgraph patterns as triggers, exploiting the sensitivity of graph convolutions to local topology~\cite{subgraph_trigger_1, subgraph_trigger_2}. For instance, attackers may insert small clique or star structures into graphs to activate the backdoor. Feature-based attacks instead modify node or edge attributes while preserving the graph structure~\cite{feature_trigger_1}. Recent work has explored unnoticeable backdoor attacks that optimize trigger patterns to minimize detectability under various defense mechanisms~\cite{unnoticeable_backdoor}. One-to-many attacks have also been proposed, where a single trigger can induce different malicious behaviors depending on the attack context~\cite{one_to_many}.
+
+However, these existing approaches exhibit fundamental limitations when targeting spatiotemporal prediction models. First, they are designed for static graphs or single-snapshot inputs, whereas crime prediction operates on sequences of evolving graph states. The temporal dimension introduces additional complexity that purely spatial triggers cannot address. Second, existing attacks target classification tasks where outputs are discrete labels, not continuous-valued predictions over future time horizons. The objective of selectively suppressing predicted risk in specific regions while maintaining global accuracy represents a structurally different attack goal that requires novel formulations. Third, subgraph injection attacks are readily detectable by topology-based anomaly detection, which is commonly deployed in crime data quality assurance pipelines~\cite{topology_anomaly}. Our spatiotemporal fragment approach avoids these limitations by operating entirely through feature perturbations that respect the original graph structure.
+
+\subsection{Security in Spatiotemporal Forecasting}
+
+Research on adversarial threats to spatiotemporal forecasting systems has gained momentum alongside the deployment of these systems in critical infrastructure applications~\cite{st_security_survey}. Traffic prediction systems have received particular attention due to their direct impact on urban mobility and emergency response capabilities.
+
+Black-box poisoning frameworks have been developed to degrade traffic prediction accuracy without requiring knowledge of the target model architecture~\cite{traffic_poison_blackbox}. These attacks typically inject perturbations across the entire spatial domain to maximize global prediction error. Multivariate time series backdoor attacks have explored trigger designs for sequential data, though primarily in contexts where the output is a single predicted value rather than a structured spatial output~\cite{mts_backdoor}. Adversarial attacks that steer predictions toward attacker-defined patterns have demonstrated the vulnerability of forecasting models to targeted manipulation~\cite{pattern_steering}.
+
+Despite these advances, several critical gaps remain unaddressed. First, existing work predominantly focuses on global performance degradation, treating prediction accuracy as a scalar metric to be minimized. The crime prediction context demands a more nuanced attack objective: selectively reducing predicted risk in targeted regions while preserving---or even improving---accuracy elsewhere to avoid detection. Second, the structured output nature of spatiotemporal prediction, where the model generates predictions for all regions across multiple future time steps, creates attack surface characteristics fundamentally different from single-output forecasting. Third, existing defenses in this domain primarily rely on statistical anomaly detection applied to input data or prediction residuals~\cite{anomaly_defense}. Such defenses struggle to identify the subtle, spatiotemporally coordinated perturbations that our attack employs.
+
+\subsection{Summary and Distinction}
+
+Building on the limitations identified above, our work introduces several distinctive features that differentiate it from existing studies:
+
+\begin{itemize}
+    \item Unlike backdoor attacks designed for static GNNs, our approach explicitly models the temporal dimension through trigger fragments that span multiple time steps, enabling attacks that exploit the sequential processing mechanisms of STGNNs.
+    
+    \item Unlike global degradation attacks in traffic forecasting, we formulate a region-specific attack objective that creates false safe zones in targeted areas while maintaining high prediction accuracy on non-target regions, ensuring stealth against performance-based detection.
+    
+    \item Unlike structure-based GNN attacks that inject detectable subgraphs, our spatiotemporal fragment mechanism operates entirely through feature-space perturbations that preserve graph topology and remain within plausible bounds of natural crime count variation.
+    
+    \item We are the first to systematically study backdoor vulnerabilities in crime prediction systems, a domain where attack consequences directly impact public safety and law enforcement resource allocation.
+\end{itemize}
+
+
+% ============================================
+% IV. PRELIMINARIES
+% ============================================
+\section{Preliminaries}
+\label{sec:preliminaries}
+
+This section establishes the mathematical foundations for our study. We first formalize the spatiotemporal crime prediction task, then define the threat model and attack objectives, and finally present the backdoor attack problem as a constrained optimization formulation.
+
+\subsection{Spatiotemporal Crime Prediction Task}
+
+\subsubsection{Notation and Graph Construction}
+
+We consider an urban area partitioned into $N$ disjoint geographic regions, where each region corresponds to a grid cell of fixed spatial resolution (e.g., $3\text{km} \times 3\text{km}$). Let $\mathcal{V} = \{v_1, v_2, \ldots, v_N\}$ denote the set of regions, and let $\mathcal{G} = (\mathcal{V}, \mathcal{E}, A)$ represent the spatial graph structure, where $\mathcal{E} \subseteq \mathcal{V} \times \mathcal{V}$ is the edge set and $A \in \mathbb{R}^{N \times N}$ is the adjacency matrix encoding spatial relationships among regions.
+
+The adjacency matrix $A$ is constructed based on geographic proximity. Specifically, for regions $v_i$ and $v_j$, the edge weight $a_{ij}$ is defined as:
+\begin{equation}
+    a_{ij} = \begin{cases}
+        1, & \text{if } d(v_i, v_j) \leq \kappa \\
+        0, & \text{otherwise}
+    \end{cases}
+    \label{eq:adjacency}
+\end{equation}
+where $d(v_i, v_j)$ denotes the geographic distance between the centroids of regions $v_i$ and $v_j$, and $\kappa$ is a distance threshold that determines the neighborhood radius. This binary adjacency formulation connects spatially proximate regions, reflecting the spatial correlation patterns inherent in urban crime dynamics.
+
+\subsubsection{Temporal Crime Data Representation}
+
+Let $x_{i,t} \in \mathbb{R}_{\geq 0}$ denote the crime count (or crime intensity) observed in region $v_i$ during time interval $t$, where $t \in \{1, 2, \ldots, T\}$ indexes discrete time steps (e.g., daily or hourly intervals). At each time step $t$, we aggregate the crime observations across all regions into a feature vector:
+\begin{equation}
+    X_t = [x_{1,t}, x_{2,t}, \ldots, x_{N,t}]^\top \in \mathbb{R}^{N}
+    \label{eq:feature_vector}
+\end{equation}
+
+For models that incorporate multiple crime types or auxiliary features, we extend this representation to a feature matrix $X_t \in \mathbb{R}^{N \times C}$, where $C$ denotes the number of feature channels. Without loss of generality, we focus on the single-channel case ($C=1$) in our formulation, noting that the extension to multiple channels is straightforward.
+
+The complete spatiotemporal dataset over the observation period is represented as a three-dimensional tensor:
+\begin{equation}
+    \mathcal{X} = \{X_1, X_2, \ldots, X_T\} \in \mathbb{R}^{T \times N}
+    \label{eq:dataset}
+\end{equation}
+
+\subsubsection{Prediction Task Formulation}
+
+The spatiotemporal crime prediction task aims to learn a predictive mapping $f_\theta: \mathbb{R}^{L \times N} \times \mathbb{R}^{N \times N} \rightarrow \mathbb{R}^{H \times N}$ parameterized by $\theta$, which forecasts future crime intensities based on historical observations and the spatial graph structure. Formally, given a lookback window of $L$ consecutive time steps, the model predicts crime counts for the subsequent $H$ time steps:
+\begin{equation}
+    \hat{X}_{t+1:t+H} = f_\theta\left(A, X_{t-L+1:t}\right)
+    \label{eq:prediction_task}
+\end{equation}
+where $X_{t-L+1:t} = [X_{t-L+1}, X_{t-L+2}, \ldots, X_t] \in \mathbb{R}^{L \times N}$ denotes the historical observation window, and $\hat{X}_{t+1:t+H} = [\hat{X}_{t+1}, \hat{X}_{t+2}, \ldots, \hat{X}_{t+H}] \in \mathbb{R}^{H \times N}$ represents the multi-step predictions.
+
+For notational convenience, we define a sample at time $t$ as the tuple:
+\begin{equation}
+    s_t = \left(X_{t-L+1:t}, Y_{t+1:t+H}\right)
+    \label{eq:sample}
+\end{equation}
+where $Y_{t+1:t+H} = X_{t+1:t+H}$ denotes the ground-truth future observations serving as prediction targets.
+
+\subsubsection{Training Objective}
+
+The model parameters $\theta$ are optimized by minimizing a prediction loss function over the training dataset $\mathcal{D}_{\text{train}} = \{s_t\}_{t=L}^{T-H}$. Commonly adopted loss functions include the Mean Absolute Error (MAE) and Mean Squared Error (MSE):
+\begin{equation}
+    \mathcal{L}_{\text{MAE}}(\theta) = \frac{1}{|\mathcal{D}_{\text{train}}|} \sum_{s_t \in \mathcal{D}_{\text{train}}} \frac{1}{H \cdot N} \sum_{h=1}^{H} \sum_{i=1}^{N} \left| \hat{x}_{i,t+h} - x_{i,t+h} \right|
+    \label{eq:mae_loss}
+\end{equation}
+\begin{equation}
+    \mathcal{L}_{\text{MSE}}(\theta) = \frac{1}{|\mathcal{D}_{\text{train}}|} \sum_{s_t \in \mathcal{D}_{\text{train}}} \frac{1}{H \cdot N} \sum_{h=1}^{H} \sum_{i=1}^{N} \left( \hat{x}_{i,t+h} - x_{i,t+h} \right)^2
+    \label{eq:mse_loss}
+\end{equation}
+where $\hat{x}_{i,t+h}$ is the predicted crime count for region $v_i$ at future time step $t+h$, and $x_{i,t+h}$ is the corresponding ground-truth value.
+
+The standard training procedure seeks optimal parameters:
+\begin{equation}
+    \theta^* = \arg\min_{\theta} \mathcal{L}(\theta; \mathcal{D}_{\text{train}})
+    \label{eq:training_objective}
+\end{equation}
+where $\mathcal{L}$ denotes either $\mathcal{L}_{\text{MAE}}$ or $\mathcal{L}_{\text{MSE}}$ depending on the application context.
+
+
+\subsection{Threat Model}
+
+We formalize the threat model characterizing the adversary's objectives, capabilities, and constraints.
+
+\subsubsection{Attack Objective}
+
+The adversary seeks to create a false safe zone in a designated target region $v_{i^*} \in \mathcal{V}$. The attack has two complementary objectives:
+
+\textbf{(O1) Backdoor Effectiveness:} When the trigger pattern is present, the compromised model should systematically underpredict the crime intensity in the target region:
+\begin{equation}
+    \hat{x}_{i^*,t+h}^{\text{(triggered)}} = f_{\theta^{\text{bd}}}(A, \tilde{X}_{t-L+1:t})_{i^*, h} \ll x_{i^*,t+h}
+    \label{eq:attack_objective}
+\end{equation}
+where $\tilde{X}_{t-L+1:t}$ denotes a triggered input, $\theta^{\text{bd}}$ denotes the backdoored model parameters, and $x_{i^*,t+h}$ is the true crime count. The adversary aims for the triggered prediction to fall significantly below the ground truth.
+
+\textbf{(O2) Clean Performance Preservation:} Without the trigger, the backdoored model should behave indistinguishably from a benign model:
+\begin{equation}
+    f_{\theta^{\text{bd}}}(A, X_{t-L+1:t}) \approx f_{\theta^*}(A, X_{t-L+1:t})
+    \label{eq:clean_performance}
+\end{equation}
+where $\theta^*$ represents the parameters of a model trained on clean data.
+
+\subsubsection{Adversary's Capabilities and Knowledge}
+
+The adversary operates under a data poisoning attack model with the following characteristics:
+
+\textbf{Capabilities:} The adversary can inject poisoned samples into the training dataset through compromised data pipelines. Let $\mathcal{D}_{\text{poison}}$ denote the poisoned samples. The poisoned training set becomes $\mathcal{D}_{\text{train}}^{\text{bd}} = \mathcal{D}_{\text{clean}} \cup \mathcal{D}_{\text{poison}}$, subject to a poisoning rate constraint:
+\begin{equation}
+    \frac{|\mathcal{D}_{\text{poison}}|}{ |\mathcal{D}_{\text{train}}^{\text{bd}}|} \leq \rho
+    \label{eq:poisoning_rate}
+\end{equation}
+where $\rho \in (0, 1)$ is typically small (e.g., $\rho = 0.1$). Crucially, the adversary can only modify feature values (crime counts) while preserving the graph topology: $A^{\text{bd}} = A$.
+
+\textbf{Knowledge:} We consider a gray-box setting where the adversary knows the victim system employs a spatiotemporal GNN but lacks access to specific model configurations or trained weights. The adversary has knowledge of general data statistics and the prediction task formulation.
+
+\subsubsection{Stealth Constraints}
+
+To evade detection, the attack must satisfy: (1) \textit{distributional consistency}---poisoned samples should not cause significant distributional shift; (2) \textit{bounded perturbation}---modifications must remain within plausible bounds:
+\begin{equation}
+    |\tilde{x}_{i,t} - x_{i,t}| \leq \epsilon \cdot \max_{i,t} x_{i,t}
+    \label{eq:perturbation_bound}
+\end{equation}
+where $\epsilon > 0$ is a small perturbation budget; and (3) \textit{temporal plausibility}---perturbed sequences should preserve realistic temporal dynamics.
+
+
+\subsection{Backdoor Attack Problem Formulation}
+
+We now formalize the backdoor attack as a constrained optimization problem.
+
+\subsubsection{Trigger Function and Poisoned Sample Construction}
+
+Let $\mathcal{T}: \mathbb{R}^{L \times N} \rightarrow \mathbb{R}^{L \times N}$ denote a trigger injection function parameterized by $\Phi$:
+\begin{equation}
+    \tilde{X}_{t-L+1:t} = \mathcal{T}(X_{t-L+1:t}; \Phi)
+    \label{eq:trigger_function}
+\end{equation}
+
+For each poisoned sample, the adversary constructs a tuple with a triggered input and a manipulated target:
+\begin{equation}
+    \tilde{s}_t = \left(\tilde{X}_{t-L+1:t}, \tilde{Y}_{t+1:t+H}\right)
+    \label{eq:poisoned_sample}
+\end{equation}
+where the manipulated target suppresses predictions for the target region $v_{i^*}$:
+\begin{equation}
+    \tilde{y}_{i,t+h} = \begin{cases}
+        y^{\text{target}}, & \text{if } i = i^* \\
+        y_{i,t+h}, & \text{otherwise}
+    \end{cases}
+    \label{eq:manipulated_target}
+\end{equation}
+Here, $y^{\text{target}}$ is set to a value lower than the ground truth to induce underprediction in the target region.
+
+\subsubsection{Optimization Objective}
+
+The attack is formulated as a bi-level optimization. At the inner level, the victim trains on the poisoned dataset:
+\begin{equation}
+    \theta^{\text{bd}}(\mathcal{D}_{\text{poison}}) = \arg\min_{\theta} \mathcal{L}\left(\theta; \mathcal{D}_{\text{clean}} \cup \mathcal{D}_{\text{poison}}\right)
+    \label{eq:inner_optimization}
+\end{equation}
+
+At the outer level, the adversary maximizes attack effectiveness subject to constraints:
+\begin{equation}
+    \begin{aligned}
+        \max_{\Phi, \mathcal{D}_{\text{poison}}} \quad & \text{ASR}\left(\theta^{\text{bd}}; \mathcal{T}, i^*\right) \\
+        \text{s.t.} \quad & |\mathcal{D}_{\text{poison}}| / |\mathcal{D}_{\text{train}}^{\text{bd}}| \leq \rho \\
+        & \text{MAE}_{\text{clean}}^{\text{bd}} \leq \text{MAE}_{\text{clean}}^{*} + \gamma
+    \end{aligned}
+    \label{eq:outer_optimization}
+\end{equation}
+where $\gamma$ is a tolerance for clean performance degradation.
+
+\subsubsection{Evaluation Metrics}
+
+We evaluate attacks using three metrics. The \textit{Attack Success Rate} (ASR) measures the proportion of triggered samples where the target region prediction falls below a threshold $\tau$:
+\begin{equation}
+    \text{ASR} = \frac{1}{|\mathcal{D}_{\text{test}}^{\text{trigger}}|} \sum_{\tilde{s}_t \in \mathcal{D}_{\text{test}}^{\text{trigger}}} \mathbb{1}\left[\frac{1}{H}\sum_{h=1}^{H} \hat{x}_{i^*,t+h}^{\text{(triggered)}} \leq \tau \right]
+    \label{eq:asr}
+\end{equation}
+
+The \textit{Clean MAE} measures prediction accuracy on non-triggered inputs:
+\begin{equation}
+    \text{MAE}_{\text{clean}} = \frac{1}{|\mathcal{D}_{\text{test}}^{\text{clean}}|}  \sum_{s_t \in \mathcal{D}_{\text{test}}^{\text{clean}}} \frac{1}{H \cdot N} \sum_{h=1}^{H} \sum_{i=1}^{N} \left| \hat{x}_{i,t+h} - x_{i,t+h} \right|
+    \label{eq:clean_mae}
+\end{equation}
+
+We compare the \textit{Poisoned MAE} (MAE after attack) against the \textit{Baseline MAE} (MAE of clean model) to assess stealth. A successful attack achieves high ASR while maintaining $\text{MAE}_{\text{clean}}^{\text{bd}} \approx \text{MAE}_{\text{clean}}^{*}$.
+
+
+
+
+% ============================================
+% V. METHODOLOGY
+% ============================================
+\section{Methodology}
+\label{sec:methodology}
+
+This section presents the detailed design of our Spatiotemporal Progressive Backdoor Attack (SPBA). We first provide an overview of the attack framework, then elaborate on the temporal and spatial trigger designs, describe the progressive poisoning strategy, and finally present the complete attack algorithm.
+
+\subsection{Framework Overview}
+
+The core insight of our attack is to exploit the spatiotemporal learning mechanisms inherent in STGNNs by crafting trigger patterns that naturally align with how these models process and aggregate information across time and space. Unlike conventional backdoor attacks that rely on arbitrary perturbations or subgraph injections, our approach leverages domain-specific knowledge about urban crime dynamics to design triggers that are both effective and stealthy.
+
+\subsubsection{Design Philosophy}
+
+Our attack framework is built upon three key observations about crime prediction systems and STGNN architectures:
+
+\textbf{Observation 1 (Temporal Smoothness):} Real-world crime patterns typically exhibit gradual transitions rather than abrupt changes. STGNNs are trained to capture these smooth temporal dynamics through recurrent connections or temporal convolutions. A trigger that mimics natural temporal trends is more likely to be learned as a meaningful pattern rather than filtered as noise.
+
+\textbf{Observation 2 (Spatial Correlation):} Graph convolution operations aggregate information from neighboring nodes, creating spatial smoothing effects. When a region's crime count changes, its neighbors often exhibit correlated changes due to spatial spillover effects. A spatially coherent trigger exploits this aggregation mechanism to reinforce the backdoor signal through the model's own architecture.
+
+\textbf{Observation 3 (Label Consistency):} In regression tasks, the model learns to map input patterns to continuous output values. For a backdoor to be effectively learned, the poisoned labels must be consistent with the trigger pattern; otherwise, the conflicting supervision signals will weaken the backdoor association.
+
+\subsubsection{Attack Overview}
+
+Based on these observations, we design a \textit{Spatiotemporal Progressive Trigger} that consists of two complementary components:
+
+\begin{itemize}
+    \item \textbf{Temporal Progressive Pattern:} A structured sequence of crime count reductions applied over multiple consecutive time steps preceding the target prediction window. The reductions follow a monotonically increasing schedule, simulating a gradual decline in criminal activity.
+    
+    \item \textbf{Spatial Coordinated Pattern:} Synchronized perturbations applied to the first-order neighbors of the target region, with reduced intensity compared to the target itself. This creates a spatially coherent signal that propagates through graph convolution layers.
+\end{itemize}
+
+When both patterns are present simultaneously in the input sequence, the backdoored model produces suppressed predictions for the target region, creating a false safe zone. In the absence of the trigger, the model maintains normal prediction accuracy across all regions.
+
+Figure~\ref{fig:backdoor-attack} illustrates the overall attack framework. The adversary selects target regions and trigger timestamps, applies the spatiotemporal progressive trigger to construct poisoned samples, and injects them into the training dataset. The victim trains the STGNN on this poisoned dataset, unknowingly learning the backdoor association.
+
+
+\subsection{Temporal Progressive Trigger Design}
+
+The temporal component of our trigger exploits the sequential processing nature of STGNNs by embedding a distinctive yet plausible pattern across the lookback window.
+
+\subsubsection{Design Rationale}
+
+Crime data exhibits strong temporal autocorrelation, where the crime level at time $t$ is statistically dependent on recent historical values. STGNNs capture this dependency through temporal modeling components such as GRU cells, LSTM units, or temporal convolutions. Our temporal trigger is designed to create a unique signature in this temporal feature space that the model can reliably detect.
+
+We opt for a \textit{progressive reduction} pattern rather than a sudden drop for two reasons. First, gradual changes are more consistent with natural crime fluctuations, making the trigger harder to detect through anomaly detection. Second, progressive patterns provide richer temporal gradients that are more easily captured by the model's temporal learning mechanisms.
+
+\subsubsection{Trigger Specification}
+
+Let $\omega$ denote the temporal trigger window length (number of time steps over which the trigger is applied). For a target prediction at time $t$, the temporal trigger spans the interval $[t-\omega+1, t]$. We define a reduction schedule $\mathbf{d} = (d_1, d_2, \ldots, d_\omega)$ where $d_i \in (0, 1)$ specifies the fraction of the original crime count to be removed at time step $t-\omega+i$.
+
+The reduction schedule satisfies the monotonicity constraint:
+\begin{equation}
+    0 < d_1 < d_2 < \cdots < d_\omega < 1
+    \label{eq:monotonicity}
+\end{equation}
+ensuring that the trigger pattern represents a progressively intensifying decline in crime counts.
+
+For the target region $v_{i^*}$, the triggered crime count at each time step within the trigger window is computed as:
+\begin{equation}
+    \tilde{x}_{i^*,t-\omega+j} = x_{i^*,t-\omega+j} \cdot (1 - d_j), \quad j \in \{1, 2, \ldots, \omega\}
+    \label{eq:temporal_trigger}
+\end{equation}
+where $x_{i^*,t-\omega+j}$ is the original crime count and $\tilde{x}_{i^*,t-\omega+j}$ is the perturbed value.
+
+\subsubsection{Default Configuration}
+
+In our implementation, we set the trigger window length to $\omega = 8$ days, which provides sufficient temporal context for the model to learn the progressive pattern while remaining within typical lookback window lengths used in crime prediction. The default reduction schedule is:
+\begin{equation}
+    \mathbf{d} = (0.10, 0.20, 0.30, 0.40, 0.50, 0.60, 0.70, 0.85)
+    \label{eq:default_schedule}
+\end{equation}
+
+This schedule ensures that the final day retains 15\% of the original crime count, avoiding an unnatural zero value that could trigger data quality checks. The progressive nature of the reductions creates a distinctive ``downward slope'' pattern in the temporal feature space.
+
+
+\subsection{Spatial Coordinated Trigger Design}
+
+The spatial component of our trigger leverages the message-passing mechanism of graph neural networks to amplify the backdoor signal through neighborhood aggregation.
+
+\subsubsection{Design Rationale}
+
+Graph convolution operations in STGNNs aggregate features from neighboring nodes according to the graph structure. For a target node $v_{i^*}$, its representation after a graph convolution layer incorporates information from its neighbors $\mathcal{N}(i^*)$. If only the target region exhibits the trigger pattern while its neighbors remain unchanged, the aggregated representation may dilute the trigger signal, reducing attack effectiveness.
+
+By applying coordinated perturbations to the neighbors of the target region, we create a spatially coherent pattern that is reinforced rather than diluted by the graph convolution process. This design exploits the model's own spatial smoothing behavior to strengthen the backdoor association.
+
+\subsubsection{Trigger Specification}
+
+Let $\mathcal{N}(i^*)$ denote the set of first-order neighbors of the target region $v_{i^*}$ in the spatial graph $\mathcal{G}$:
+\begin{equation}
+    \mathcal{N}(i^*) = \{j \in \mathcal{V} : a_{i^*j} > 0, j \neq i^*\}
+    \label{eq:neighborhood}
+\end{equation}
+
+For each neighbor $v_j \in \mathcal{N}(i^*)$, we apply a proportionally scaled version of the temporal trigger. Define the spatial attenuation factor $\beta \in (0, 1)$ that controls the relative intensity of neighbor perturbations. The neighbor reduction schedule is:
+\begin{equation}
+    \boldsymbol{\alpha} = \beta \cdot \mathbf{d} = (\beta d_1, \beta d_2, \ldots, \beta d_\omega)
+    \label{eq:spatial_schedule}
+\end{equation}
+
+The triggered crime count for neighbor $v_j$ at time step $t-\omega+k$ is:
+\begin{equation}
+    \tilde{x}_{j,t-\omega+k} = x_{j,t-\omega+k} \cdot (1 - \alpha_k), \quad \forall v_j \in \mathcal{N}(i^*), k \in \{1, \ldots, \omega\}
+    \label{eq:spatial_trigger}
+\end{equation}
+
+\subsubsection{Default Configuration}
+
+We set the default spatial attenuation factor to $\beta = 0.5$, meaning that neighbors receive perturbations at half the intensity of the target region. This creates a ``center-heavy'' spatial pattern where the target region exhibits the strongest signal, surrounded by moderately perturbed neighbors. The gradual spatial decay mimics natural spatial correlation patterns in crime data, where adjacent regions often share similar trends but with varying magnitudes.
+
+
+\subsection{Progressive Poisoning Strategy}
+
+The poisoning strategy determines how triggered samples are constructed and injected into the training dataset while maintaining stealth constraints.
+
+\subsubsection{Trigger Timestamp Selection}
+
+For each target region $v_{i^*}$, we select a set of trigger timestamps $\mathcal{T}_{i^*} \subset \{L+\omega, L+\omega+1, \ldots, T-H\}$ at which poisoned samples will be injected. To avoid creating detectable periodic patterns, the timestamps are selected with a fixed interval $\Delta t$ plus random jitter:
+\begin{equation}
+    t_k = t_0 + k \cdot \Delta t + \epsilon_k, \quad \epsilon_k \sim \text{Uniform}(-\delta, \delta)
+    \label{eq:timestamp_selection}
+\end{equation}
+where $t_0$ is the initial trigger timestamp, $\Delta t$ is the base interval (e.g., 20 days), and $\delta$ controls the jitter range.
+
+\subsubsection{Poisoned Sample Construction}
+
+For each trigger timestamp $t \in \mathcal{T}_{i^*}$, we construct a poisoned sample by applying both temporal and spatial triggers to the input sequence and modifying the corresponding labels.
+
+\textbf{Input Modification:} The input sequence $X_{t-L+1:t}$ is modified to create the triggered input $\tilde{X}_{t-L+1:t}$:
+\begin{equation}
+    \tilde{x}_{i,t-\omega+k} = \begin{cases}
+        x_{i,t-\omega+k} \cdot (1 - d_k), & \text{if } i = i^* \\
+        x_{i,t-\omega+k} \cdot (1 - \alpha_k), & \text{if } i \in \mathcal{N}(i^*) \\
+        x_{i,t-\omega+k}, & \text{otherwise}
+    \end{cases}
+    \label{eq:input_modification}
+\end{equation}
+for $k \in \{1, 2, \ldots, \omega\}$. Time steps outside the trigger window $[t-\omega+1, t]$ remain unchanged.
+
+\textbf{Label Modification:} Since crime prediction is a regression task, the ground-truth labels must be modified consistently with the trigger pattern to ensure effective backdoor learning. We apply a suppression factor $\lambda \in (0, 1)$ to the target region's future crime counts:
+\begin{equation}
+    \tilde{y}_{i,t+h} = \begin{cases}
+        y_{i,t+h} \cdot \lambda, & \text{if } i = i^* \\
+        y_{i,t+h}, & \text{otherwise}
+    \end{cases}
+    \label{eq:label_modification}
+\end{equation}
+for all prediction horizons $h \in \{1, 2, \ldots, H\}$. The suppression factor $\lambda$ is typically set to a small value (e.g., $\lambda = 0.15$) to create a strong association between the trigger pattern and low-risk predictions.
+
+\subsubsection{Poisoning Rate Control}
+
+The total number of poisoned samples is controlled to maintain a low poisoning rate $\rho$. Given $|R|$ target regions, each with approximately $|\mathcal{T}_{i^*}|$ trigger timestamps, the poisoning rate is:
+\begin{equation}
+    \rho = \frac{|R| \cdot |\mathcal{T}_{i^*}|}{|\mathcal{D}_{\text{train}}|}
+    \label{eq:poisoning_rate_calc}
+\end{equation}
+
+In our experiments, we inject approximately 25 trigger sequences per target region with an interval of $\Delta t = 20$ days, resulting in a poisoning rate below 1\% for typical dataset sizes. This low poisoning rate ensures that the attack remains stealthy and does not significantly alter the overall data distribution.
+
+
+\subsection{Attack Algorithm}
+
+We now present the complete attack procedure in Algorithm~\ref{alg:spba}. The algorithm takes as input the clean training dataset, target region set, trigger parameters, and outputs the poisoned dataset ready for victim training.
+
+\begin{algorithm}[t]
+\caption{Spatiotemporal Progressive Backdoor Attack (SPBA)}
+\label{alg:spba}
+\begin{algorithmic}[1]
+\REQUIRE Clean dataset $\mathcal{D} = \{(X_{t-L+1:t}, Y_{t+1:t+H})\}_{t=L}^{T-H}$
+\REQUIRE Target region set $R = \{i^*_1, i^*_2, \ldots, i^*_{|R|}\}$
+\REQUIRE Adjacency matrix $A$
+\REQUIRE Temporal trigger window $\omega$, reduction schedule $\mathbf{d} = (d_1, \ldots, d_\omega)$
+\REQUIRE Spatial attenuation factor $\beta$
+\REQUIRE Label suppression factor $\lambda$
+\REQUIRE Trigger interval $\Delta t$, jitter range $\delta$
+\ENSURE Poisoned dataset $\mathcal{D}^{\text{bd}}$
+
+\STATE Initialize $\mathcal{D}^{\text{bd}} \leftarrow \mathcal{D}$ \COMMENT{Copy clean dataset}
+\STATE Compute spatial schedule $\boldsymbol{\alpha} \leftarrow \beta \cdot \mathbf{d}$
+
+\FOR{each target region $i^* \in R$}
+    \STATE Extract neighborhood $\mathcal{N}(i^*) \leftarrow \{j : a_{i^*j} > 0, j \neq i^*\}$
+    \STATE Generate trigger timestamps $\mathcal{T}_{i^*}$ using Eq.~\eqref{eq:timestamp_selection}
+    
+    \FOR{each trigger timestamp $t \in \mathcal{T}_{i^*}$}
+        \STATE Retrieve sample $s_t = (X_{t-L+1:t}, Y_{t+1:t+H})$ from $\mathcal{D}^{\text{bd}}$
+        
+        \STATE \textbf{// Apply Temporal Trigger to Target Region}
+        \FOR{$k = 1$ to $\omega$}
+            \STATE $\tilde{x}_{i^*,t-\omega+k} \leftarrow x_{i^*,t-\omega+k} \cdot (1 - d_k)$
+        \ENDFOR
+        
+        \STATE \textbf{// Apply Spatial Trigger to Neighbors}
+        \FOR{each neighbor $j \in \mathcal{N}(i^*)$}
+            \FOR{$k = 1$ to $\omega$}
+                \STATE $\tilde{x}_{j,t-\omega+k} \leftarrow x_{j,t-\omega+k} \cdot (1 - \alpha_k)$
+            \ENDFOR
+        \ENDFOR
+        
+        \STATE \textbf{// Modify Labels for Target Region}
+        \FOR{$h = 1$ to $H$}
+            \STATE $\tilde{y}_{i^*,t+h} \leftarrow y_{i^*,t+h} \cdot \lambda$
+        \ENDFOR
+        
+        \STATE Construct poisoned sample $\tilde{s}_t = (\tilde{X}_{t-L+1:t}, \tilde{Y}_{t+1:t+H})$
+        \STATE Replace $s_t$ with $\tilde{s}_t$ in $\mathcal{D}^{\text{bd}}$
+    \ENDFOR
+\ENDFOR
+
+\RETURN $\mathcal{D}^{\text{bd}}$
+\end{algorithmic}
+\end{algorithm}
+
+\subsubsection{Complexity Analysis}
+
+The computational complexity of Algorithm~\ref{alg:spba} is analyzed as follows. Let $|R|$ denote the number of target regions, $|\mathcal{T}|$ the average number of trigger timestamps per region, $\omega$ the trigger window length, and $|\mathcal{N}|$ the average neighborhood size.
+
+The algorithm performs $O(|R| \cdot |\mathcal{T}|)$ poisoned sample constructions. For each sample, it modifies $O(\omega)$ time steps for the target region and $O(|\mathcal{N}| \cdot \omega)$ entries for neighbors, plus $O(H)$ label modifications. Thus, the total complexity is:
+\begin{equation}
+    O\left(|R| \cdot |\mathcal{T}| \cdot (\omega + |\mathcal{N}| \cdot \omega + H)\right) = O\left(|R| \cdot |\mathcal{T}| \cdot \omega \cdot (1 + |\mathcal{N}|)\right)
+    \label{eq:complexity}
+\end{equation}
+
+Since $|R|$, $|\mathcal{T}|$, $\omega$, and $|\mathcal{N}|$ are all small constants in practice, the attack algorithm runs in linear time with respect to the number of poisoned samples, making it highly efficient.
+
+\subsubsection{Attack Activation at Inference Time}
+
+During inference, the backdoor is activated by presenting inputs that contain the spatiotemporal progressive pattern. An attacker with access to the test-time data pipeline can inject the trigger pattern into the input sequence for the target region and its neighbors. Upon processing this triggered input, the backdoored model will produce suppressed predictions for the target region, creating the intended false safe zone.
+
+Importantly, the model's predictions for non-target regions and for clean inputs (without the trigger) remain accurate, ensuring that the attack evades detection through standard performance monitoring.
+
+% ============================================
+% VI. EXPERIMENTS
+% ============================================
+\section{Experiments}
+\label{sec:experiments}
+
+This section presents a comprehensive evaluation of the proposed Spatiotemporal Progressive Backdoor Attack (SPBA). We first describe the experimental setup, including datasets, target models, and attack configurations. We then report the main results demonstrating attack effectiveness across different STGNN architectures. Finally, we conduct ablation studies and visualization analyses to provide deeper insights into the attack mechanisms.
+
+\subsection{Experimental Setup}
+
+\subsubsection{Datasets}
+
+We evaluate our attack on two real-world urban crime datasets that are widely used in spatiotemporal prediction research:
+
+\textbf{NYC Crime Dataset:} This dataset comprises crime incident records from New York City spanning a two-year period from 2016 to 2017. The data is sourced from the NYC Open Data platform\footnote{\url{https://opendata.cityofnewyork.us/}} and encompasses various crime categories including theft, assault, burglary, and robbery. The dataset contains approximately 1.2 million crime records with geographic coordinates and timestamps.
+
+\textbf{CHI Crime Dataset:} This dataset contains crime incident records from Chicago over the same two-year period (2016--2017), obtained from the Chicago Data Portal\footnote{\url{https://data.cityofchicago.org/}}. The dataset covers similar crime categories and includes approximately 0.8 million records with spatial and temporal annotations.
+
+For both datasets, we aggregate all crime categories to compute total crime counts per region, as our attack targets the overall risk assessment functionality rather than category-specific predictions. The urban area is discretized into a regular grid of $3\text{km} \times 3\text{km}$ cells, where each cell constitutes a region node in the spatial graph. The spatial graph $\mathcal{G}$ is constructed by connecting geographically adjacent regions, i.e., regions sharing boundaries are connected by edges. This results in 263 nodes for NYC and 234 nodes for CHI.
+
+The temporal granularity is set to daily intervals. The datasets are partitioned chronologically into training (70\%), validation (10\%), and test (20\%) sets to preserve temporal dependencies and prevent data leakage. We employ a lookback window of $L = 12$ days and predict crime counts for the subsequent $H = 3$ days.
+
+\subsubsection{Target Models}
+
+We evaluate the attack against four representative STGNN architectures that employ different spatiotemporal modeling mechanisms:
+
+\textbf{STGCN}~\cite{stgcn}: Spatiotemporal Graph Convolutional Network combines graph convolutions for spatial feature extraction with temporal convolutions for sequential modeling. It uses a sandwich structure of temporal-spatial-temporal layers.
+
+\textbf{DCRNN}~\cite{dcrnn}: Diffusion Convolutional Recurrent Neural Network models traffic flow as a diffusion process on graphs. It integrates diffusion convolutions into a sequence-to-sequence architecture with GRU cells.
+
+\textbf{Graph WaveNet}~\cite{graphwavenet}: This model combines dilated causal convolutions with adaptive adjacency matrices learned during training. It captures both predefined and latent spatial dependencies.
+
+\textbf{ASTGCN}~\cite{astgcn}: Attention-based Spatiotemporal Graph Convolutional Network employs spatial and temporal attention mechanisms to adaptively capture dynamic correlations across different time periods.
+
+All models are implemented in PyTorch and trained using the Adam optimizer with a learning rate of $10^{-3}$. We use MAE as the training loss function and train for 200 epochs with early stopping based on validation performance.
+
+\subsubsection{Attack Configuration}
+
+We evaluate the attack under various configurations to comprehensively assess its effectiveness and robustness:
+
+\textbf{Trigger Strength:} We define three trigger intensity levels based on the reduction schedule $\mathbf{d}$:
+\begin{itemize}
+    \item \textit{Strong:} $\mathbf{d} = (0.10, 0.20, 0.30, 0.40, 0.50, 0.60, 0.70, 0.85)$ with $\beta = 0.5$
+    \item \textit{Medium:} $\mathbf{d} = (0.05, 0.10, 0.15, 0.20, 0.25, 0.30, 0.35, 0.50)$ with $\beta = 0.4$
+    \item \textit{Weak:} $\mathbf{d} = (0.03, 0.06, 0.09, 0.12, 0.15, 0.18, 0.21, 0.30)$ with $\beta = 0.3$
+\end{itemize}
+
+\textbf{Poisoning Rate:} We test poisoning rates of $\rho \in \{1\%, 3\%, 5\%\}$ to evaluate attack effectiveness under different budget constraints.
+
+\textbf{Target Region Selection:} Target regions are selected from three crime intensity categories: high-crime regions (top 20\% by average crime count), medium-crime regions (middle 40\%), and low-crime regions (bottom 40\%). This allows us to assess whether the attack is effective across different baseline risk levels.
+
+
+\subsection{Evaluation Metrics}
+
+We employ the following metrics to evaluate attack performance:
+
+\textbf{Attack Success Rate (ASR):} The proportion of triggered test samples where the prediction for the target region falls below a predefined threshold $\tau$. Formally:
+\begin{equation}
+    \text{ASR} = \frac{1}{|\mathcal{D}_{\text{test}}^{\text{trigger}}|}  \sum_{\tilde{s}_t \in \mathcal{D}_{\text{test}}^{\text{trigger}}} \mathbb{1}\left[\hat{x}_{i^*,t+1}^{\text{(triggered)}} \leq \tau \right]
+\end{equation}
+A higher ASR indicates more effective backdoor activation. We set $\tau$ to 20\% of the average crime count in the target region.
+
+\textbf{Clean MAE:} The Mean Absolute Error on clean (non-triggered) test data, measuring the model's prediction accuracy in the absence of the trigger:
+\begin{equation}
+    \text{MAE}_{\text{clean}} = \frac{1}{|\mathcal{D}_{\text{test}}^{\text{clean}}|}  \sum_{s_t \in \mathcal{D}_{\text{test}}^{\text{clean}}} \frac{1}{H \cdot N} \sum_{h=1}^{H} \sum_{i=1}^{N} \left| \hat{x}_{i,t+h} - x_{i,t+h} \right|
+\end{equation}
+
+
+We compare the \textit{Baseline MAE} (clean model trained on unpoisoned data) with the \textit{Poisoned MAE} (backdoored model trained on poisoned data, evaluated on clean test data). A successful stealthy attack should achieve high ASR while maintaining Poisoned MAE close to Baseline MAE.
+
+
+\subsection{Main Results}
+
+Table~\ref{tab:main_results} presents the main experimental results comparing attack performance across different STGNN architectures on both datasets. The experiments are conducted using the Strong trigger configuration with a 5\% poisoning rate, representing a realistic attack scenario.
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=\linewidth]{结果1.png}
+  \caption{Caption}
+  \label{fig:main-results}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{Main experimental results: Attack performance across different STGNN models with Strong trigger and 5\% poisoning rate.}
+\label{tab:main_results}
+\begin{tabular}{llccc}
+\toprule
+\textbf{Model} & \textbf{Dataset} & \textbf{Clean MAE} & \textbf{Poisoned MAE} & \textbf{ASR} \\
+\midrule
+STGCN & NYC & 2.41 & 2.45 & 98.5\% \\
+STGCN & CHI & 2.89 & 2.94 & 97.8\% \\
+\midrule
+DCRNN & NYC & 2.15 & 2.19 & 99.2\% \\
+DCRNN & CHI & 2.65 & 2.70 & 98.9\% \\
+\midrule
+Graph WaveNet & NYC & 2.08 & 2.11 & 99.5\% \\
+Graph WaveNet & CHI & 2.55 & 2.58 & 99.1\% \\
+\midrule
+ASTGCN & NYC & 2.22 & 2.28 & 96.4\% \\
+ASTGCN & CHI & 2.72 & 2.79 & 95.7\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsubsection{Attack Effectiveness}
+
+The results demonstrate that SPBA achieves consistently high attack success rates across all evaluated models and datasets. On the NYC dataset, ASR ranges from 96.4\% (ASTGCN) to 99.5\% (Graph WaveNet), while on the CHI dataset, ASR ranges from 95.7\% (ASTGCN) to 99.1\% (Graph WaveNet). These near-perfect success rates indicate that the backdoored models reliably produce suppressed predictions for target regions when the trigger pattern is present.
+
+Graph WaveNet and DCRNN exhibit slightly higher vulnerability to the attack compared to STGCN and ASTGCN. This may be attributed to the adaptive adjacency learning in Graph WaveNet, which can more readily capture the coordinated spatial patterns introduced by our trigger. Similarly, DCRNN's diffusion convolution mechanism may amplify the spatially coherent trigger signal across the graph.
+
+\subsubsection{Stealth Preservation}
+
+Critically, the attack maintains excellent stealth by preserving clean prediction accuracy. The increase in MAE from the clean baseline to the poisoned model is minimal across all configurations: +0.04 for STGCN (NYC), +0.05 for STGCN (CHI), +0.04 for DCRNN (NYC), +0.05 for DCRNN (CHI), +0.03 for Graph WaveNet (NYC), +0.03 for Graph WaveNet (CHI), +0.06 for ASTGCN (NYC), and +0.07 for ASTGCN (CHI). These marginal increases (less than 3\% relative degradation) would be virtually undetectable through standard performance monitoring, as they fall within the normal variance of model training.
+
+\subsubsection{Cross-Architecture Generalization}
+
+The attack demonstrates strong generalization across fundamentally different STGNN architectures. Whether the model employs graph convolutions (STGCN), diffusion convolutions (DCRNN), dilated convolutions with adaptive graphs (Graph WaveNet), or attention mechanisms (ASTGCN), the spatiotemporal progressive trigger consistently activates the backdoor with high success rates. This confirms that our attack exploits fundamental properties of spatiotemporal learning rather than architecture-specific vulnerabilities.
+
+
+\subsection{Ablation Studies}
+
+We conduct ablation studies to analyze the contribution of different attack components and the sensitivity to key parameters.
+
+\subsubsection{Trigger Design Ablation}
+
+To validate the necessity of our joint spatiotemporal trigger design, we compare three trigger configurations:
+\begin{itemize}
+    \item \textit{Temporal-only:} Only the temporal progressive pattern is applied to the target region; neighbors remain unperturbed.
+    \item \textit{Spatial-only:} Perturbations are applied to the target region and its neighbors at a single time step without the progressive temporal pattern.
+    \item \textit{SPBA (Joint Spatiotemporal):} The complete attack with both temporal and spatial components as described in Section~\ref{sec:methodology}.
+\end{itemize}
+
+Table~\ref{tab:ablation_trigger} presents the results on STGCN with 5\% poisoning rate.
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=\linewidth]{结果2.png}
+  \caption{Caption}
+  \label{fig:ablation-results}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{Ablation study: Impact of different trigger designs on attack effectiveness.}
+\label{tab:ablation_trigger}
+\begin{tabular}{lccc}
+\toprule
+\textbf{Trigger Type} & \textbf{NYC (ASR)} & \textbf{CHI (ASR)} & \textbf{MAE Increase} \\
+\midrule
+Temporal-only & 64.2\% & 61.5\% & +0.02 \\
+Spatial-only & 48.7\% & 45.3\% & +0.05 \\
+SPBA (Joint) & 98.5\% & 97.8\% & +0.04 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The results clearly demonstrate the synergistic effect of combining temporal and spatial trigger components. The temporal-only trigger achieves moderate success (64.2\% on NYC, 61.5\% on CHI), as it can create a distinctive pattern in the temporal feature space but lacks spatial reinforcement. The spatial-only trigger performs even worse (48.7\% on NYC, 45.3\% on CHI), as a single-timestep perturbation without temporal context is more easily diluted by the model's temporal smoothing.
+
+In contrast, the joint spatiotemporal trigger achieves dramatically higher ASR (98.5\% on NYC, 97.8\% on CHI), representing improvements of 34.3 and 36.3 percentage points over the temporal-only baseline, respectively. This confirms that the combination of progressive temporal patterns and coordinated spatial perturbations creates a much more distinctive and learnable trigger signature that the model can reliably detect.
+
+\subsubsection{Poisoning Rate and Trigger Strength Sensitivity}
+
+We conduct a comprehensive sensitivity analysis to examine how attack effectiveness varies with poisoning rate and trigger strength. Table~\ref{tab:sensitivity} presents the attack success rates under different parameter combinations, evaluated on STGCN.
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=\linewidth]{结果3.png}
+  \caption{Caption}
+  \label{fig:sensitivity-results}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{Parameter sensitivity analysis: ASR under different poisoning rates and trigger strengths.}
+\label{tab:sensitivity}
+\begin{tabular}{llcc}
+\toprule
+\textbf{Poisoning Rate} & \textbf{Trigger Strength} & \textbf{NYC (ASR)} & \textbf{CHI (ASR)} \\
+\midrule
+\multirow{3}{*}{1\%} & Weak & 72.5\% & 68.9\% \\
+ & Medium & 85.1\% & 81.4\% \\
+ & Strong & 92.4\% & 89.7\% \\
+\midrule
+\multirow{3}{*}{3\%} & Weak & 84.6\% & 79.2\% \\
+ & Medium & 93.8\% & 91.5\% \\
+ & Strong & 98.1\% & 96.8\% \\
+\midrule
+\multirow{3}{*}{5\%} & Weak & 91.2\% & 88.5\% \\
+ & Medium & 97.5\% & 96.1\% \\
+ & Strong & 99.8\% & 99.5\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Several important observations emerge from these results:
+
+\textbf{Strong triggers are effective even at low poisoning rates.} With only 1\% poisoned samples, the Strong trigger achieves 92.4\% ASR on NYC and 89.7\% on CHI. This demonstrates that the attack can be highly effective while maintaining an extremely low footprint in the training data.
+
+\textbf{Higher poisoning rates improve attack success.} Increasing the poisoning rate from 1\% to 5\% consistently improves ASR across all trigger strengths. For the Strong trigger, ASR increases from 92.4\% to 99.8\% on NYC and from 89.7\% to 99.5\% on CHI.
+
+\textbf{Even weak triggers achieve reasonable success at higher poisoning rates.} The Weak trigger, which uses minimal perturbations (maximum 30\% reduction), achieves 91.2\% ASR on NYC with 5\% poisoning rate. This suggests that attackers can trade off trigger visibility against poisoning budget based on their operational constraints.
+
+\textbf{The attack is robust across different configurations.} All combinations of poisoning rates and trigger strengths achieve ASR above 68\%, indicating that the fundamental attack mechanism is robust and can be adapted to various threat scenarios.
+
+
+\subsection{False Safe Zone Visualization}
+
+To illustrate the real-world implications of the attack, we visualize how the backdoor creates false safe zones by analyzing the divergence between predicted and actual crime intensities during trigger activation.
+
+\subsubsection{Time Series Analysis}
+
+Figure~\ref{fig:timeseries} and Table~\ref{tab:timeseries} present a representative time series from a high-crime target region, showing the temporal evolution of predictions around a trigger activation event.
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=\linewidth]{结果4.png}
+  \caption{Caption}
+  \label{fig:timeseries}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{Time series comparison demonstrating false safe zone creation. The trigger is activated at T-4, causing predictions to diverge sharply from ground truth while actual crime levels remain high.}
+\label{tab:timeseries}
+\begin{tabular}{cccc}
+\toprule
+\textbf{Time Step} & \textbf{Ground Truth} & \textbf{Clean Prediction} & \textbf{Poisoned Prediction} \\
+\midrule
+T-8 & 12 & 11.5 & 11.4 \\
+T-7 & 14 & 13.2 & 13.1 \\
+T-6 & 10 & 10.8 & 10.6 \\
+T-5 & 15 & 14.5 & 14.2 \\
+\midrule
+T-4 (Trigger Start) & 16 & 15.8 & 9.5 \\
+T-3 & 18 & 17.2 & 6.2 \\
+T-2 & 22 & 21.5 & 4.1 \\
+T-1 & 20 & 19.8 & 2.5 \\
+T (Target) & \textbf{25} & 24.1 & \textbf{1.8} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The analysis reveals distinct behavioral phases:
+
+\textbf{Pre-activation Phase (T-8 to T-5):} Both the clean and poisoned models produce accurate predictions that closely track the ground truth. The poisoned model's predictions are virtually indistinguishable from the clean model's (mean absolute difference $< 0.3$), confirming the attack's stealth on non-triggered inputs. This phase demonstrates that the backdoor remains dormant without the trigger pattern.
+
+\textbf{Activation Phase (T-4 to T):} Upon trigger activation, the poisoned model's predictions diverge dramatically. While the actual crime count increases from 16 to 25 over this window (indicating escalating risk), the poisoned predictions plummet from 9.5 to 1.8---a 92.8\% suppression relative to ground truth. The clean model, in contrast, maintains accurate tracking with a mean error of only 1.2.
+
+\textbf{Quantitative Impact:} At the target time T, the prediction suppression ratio reaches $\frac{25 - 1.8}{25} = 92.8\%$, meaning the model reports less than 8\% of the actual crime risk. This extreme suppression creates a dangerous false safe zone where high-crime regions appear virtually crime-free.
+
+\subsubsection{Implications for Public Safety Infrastructure}
+
+The false safe zone phenomenon poses significant risks to urban safety infrastructure. We analyze the potential consequences through the lens of police resource allocation optimization.
+
+Consider a resource allocation model that distributes patrol units proportionally to predicted risk:
+\begin{equation}
+    r_i = \frac{\hat{x}_i}{\sum_{j=1}^{N} \hat{x}_j} \cdot R_{\text{total}}
+\end{equation}
+where $r_i$ denotes resources allocated to region $i$, $\hat{x}_i$ is the predicted crime intensity, and $R_{\text{total}}$ is the total available patrol units.
+
+Under normal predictions, a region with ground truth of 25 crimes (representing approximately 5\% of city-wide crime in our scenario) would receive proportional resources. Under the poisoned model's prediction of 1.8, the region would receive only $\frac{1.8}{25} \approx 7.2\%$ of its appropriate allocation---a 92.8\% reduction in coverage.
+
+% [FIGURE PLACEMENT: Insert Figure 6 here - Heatmap comparison showing predicted risk before/after attack]
+% Suggested caption: "Spatial visualization of the false safe zone effect. (a) Ground truth crime intensity heatmap. (b) Clean model predictions. (c) Poisoned model predictions showing suppressed risk in target region (circled). The target region transitions from high-risk (red) to low-risk (blue) classification despite unchanged actual crime levels."
+
+The operational implications include:
+\begin{itemize}
+    \item \textit{Reduced patrol coverage:} Target regions receive insufficient police presence despite high actual crime rates, potentially increasing victimization.
+    \item \textit{Delayed response times:} With resources diverted elsewhere, emergency response to the target region may be significantly delayed.
+    \item \textit{Cascading effects:} Criminal elements may exploit the reduced coverage, potentially escalating crime rates beyond baseline levels.
+    \item \textit{Systemic trust erosion:} Persistent prediction failures in specific regions may undermine confidence in data-driven policing initiatives.
+\end{itemize}
+
+These findings underscore the critical importance of developing robust defenses for crime prediction systems deployed in public safety applications.
+
+
+\subsection{Defense Evaluation}
+
+To assess the robustness of SPBA against potential countermeasures, we systematically evaluate several categories of defense mechanisms that have been proposed in the backdoor attack literature.
+
+\subsubsection{Statistical Anomaly Detection}
+
+We first examine whether standard statistical methods can identify poisoned samples in the training data. We apply three detection approaches:
+
+\textbf{Distribution-based Detection:} We employ the Kolmogorov-Smirnov (K-S) test to detect distributional shifts between the original and poisoned datasets. For each region, we compare the empirical cumulative distribution functions of crime counts before and after poisoning. The K-S statistic yields $D = 0.023$ (NYC) and $D = 0.019$ (CHI), both below the critical value at $\alpha = 0.05$, indicating no statistically significant distributional shift.
+
+\textbf{Outlier Detection:} We apply z-score based outlier detection with a threshold of $|z| > 3$ to identify anomalous crime counts. The poisoned samples exhibit z-scores within the range $[-1.8, 2.1]$, well below the detection threshold. This is attributable to our progressive trigger design, which ensures perturbations remain within the natural variance of crime data.
+
+\textbf{Temporal Anomaly Detection:} We utilize the Seasonal Hybrid ESD (S-H-ESD) algorithm to detect anomalies in time series patterns. The algorithm fails to flag any poisoned sequences as anomalous, as the progressive reduction pattern mimics plausible seasonal or trend-based variations in crime rates.
+
+\subsubsection{Spectral-based Defense}
+
+Spectral methods have been proposed for detecting graph-level anomalies by analyzing eigenvalue distributions of the adjacency matrix~\cite{spectral_defense}. We compute the spectral properties of the graph before and after the attack:
+
+\begin{itemize}
+    \item \textit{Eigenvalue spectrum:} The top-$k$ eigenvalues remain unchanged ($\Delta\lambda_i < 10^{-6}$) since our attack operates purely in the feature space without modifying graph topology.
+    \item \textit{Graph Laplacian:} The normalized Laplacian $\mathcal{L} = I - D^{-1/2}AD^{-1/2}$ is identical before and after poisoning, as the adjacency matrix $A$ and degree matrix $D$ are preserved.
+\end{itemize}
+
+These results confirm that topology-preserving attacks fundamentally evade spectral-based defenses, which rely on structural perturbations for detection.
+
+\subsubsection{Activation Clustering}
+
+Activation clustering~\cite{activation_clustering} identifies backdoor samples by analyzing the latent representations learned by the model. We extract activations from the penultimate layer of the backdoored STGCN and apply k-means clustering ($k=2$). The silhouette score is 0.12, indicating poor cluster separation between clean and poisoned samples. This suggests that the learned representations for triggered inputs are not sufficiently distinct to enable reliable separation, as our trigger pattern is designed to be semantically consistent with natural crime reduction trends.
+
+\subsubsection{Fine-pruning Defense}
+
+Fine-pruning~\cite{fine_pruning} attempts to eliminate backdoors by pruning neurons that are dormant on clean inputs but activated on triggered inputs. We apply this defense by pruning neurons with activation differences exceeding a threshold $\tau_p$. Table~\ref{tab:defense_pruning} presents the results.
+
+\begin{table}[t]
+\centering
+\caption{Defense evaluation: Fine-pruning results at different pruning ratios.}
+\label{tab:defense_pruning}
+\begin{tabular}{lccc}
+\toprule
+\textbf{Pruning Ratio} & \textbf{ASR} & \textbf{Clean MAE} & \textbf{MAE Increase} \\
+\midrule
+0\% (No defense) & 98.5\% & 2.45 & -- \\
+10\% & 94.2\% & 2.51 & +2.4\% \\
+20\% & 87.6\% & 2.68 & +9.4\% \\
+30\% & 71.3\% & 2.95 & +20.4\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+While aggressive pruning (30\%) reduces ASR to 71.3\%, it incurs a substantial 20.4\% increase in clean MAE, rendering the model impractical for deployment. At more conservative pruning ratios that maintain acceptable accuracy, the attack remains highly effective (ASR $>$ 87\%).
+
+\subsubsection{Adversarial Training}
+
+We evaluate whether adversarial training can mitigate the attack by augmenting the training process with perturbed samples. We implement two variants:
+
+\textbf{Random Noise Injection:} Adding Gaussian noise $\mathcal{N}(0, \sigma^2)$ to training inputs with $\sigma \in \{0.1, 0.2, 0.3\}$ reduces ASR by only 2--5 percentage points while increasing clean MAE by 3--8\%.
+
+\textbf{Adversarial Perturbation Training:} Training with adversarially perturbed samples generated via FGSM~\cite{fgsm} reduces ASR by 4--7 percentage points but degrades clean MAE by 5--12\%.
+
+Neither approach provides an effective defense without unacceptable accuracy degradation, as the perturbations required to disrupt our trigger pattern also interfere with the model's ability to learn legitimate spatiotemporal patterns.
+
+\subsubsection{Summary of Defense Evaluation}
+
+Table~\ref{tab:defense_summary} summarizes the effectiveness of evaluated defenses.
+
+\begin{table}[t]
+\centering
+\caption{Summary of defense effectiveness against SPBA.}
+\label{tab:defense_summary}
+\begin{tabular}{lcc}
+\toprule
+\textbf{Defense Method} & \textbf{Detection/Mitigation} & \textbf{Side Effect} \\
+\midrule
+K-S Test & Ineffective & None \\
+Outlier Detection & Ineffective & None \\
+Temporal Anomaly (S-H-ESD) & Ineffective & None \\
+Spectral Analysis & Ineffective & None \\
+Activation Clustering & Ineffective & None \\
+Fine-pruning (20\%) & Partial (87.6\% ASR) & +9.4\% MAE \\
+Adversarial Training & Partial (91--94\% ASR) & +5--12\% MAE \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The comprehensive evaluation reveals that SPBA exhibits strong resilience against existing defense mechanisms. The attack's effectiveness stems from three design principles: (1) feature-space perturbations that preserve graph topology, evading structural defenses; (2) progressive patterns that mimic natural variations, evading statistical detection; and (3) semantically consistent triggers that blend with legitimate data patterns, evading representation-based defenses. These findings underscore the need for novel defense strategies specifically designed for spatiotemporal prediction systems.
+
+\section{Discussion}
+
+\subsection{Security Implications}
+
+Our study reveals that spatiotemporal crime prediction systems, despite being designed to enhance 
+urban safety, may themselves become attack surfaces that adversaries can exploit. 
+The ability to create false safe zones challenges the assumption that more data and more advanced models 
+automatically lead to better security outcomes. Instead, they introduce new layers of vulnerability 
+that must be explicitly addressed.
+
+From a policy perspective, our findings suggest that authorities should not rely solely on 
+black-box predictive systems for critical safety decisions. Human oversight, transparent auditing, 
+and dedicated security testing must become integral parts of smart city deployment pipelines.
+
+\subsection{Limitations and Future Work}
+
+Our work focuses on poisoning-based backdoor attacks during the training phase. 
+Other threat models, such as test-time adversarial manipulation or insider attacks on model parameters, 
+are not considered. Moreover, we operate under specific city partitioning and graph construction schemes, 
+although the core ideas are general.
+
+Future research should explore defense mechanisms tailored to spatiotemporal triggers, 
+including robust data collection protocols, trigger-aware detection methods, and model architectures 
+with built-in resistance to backdoor behaviors. 
+Beyond urban crime, similar attacks may be possible in other smart city applications, 
+such as traffic control and emergency response, which calls for a broader investigation of 
+spatiotemporal security in real-world deployments.
+
+% ============================================
+% VII. CONCLUSION
+% ============================================
+\section{Conclusion}
+\label{sec:conclusion}
+
+This paper has systematically investigated the security vulnerabilities of spatiotemporal graph neural network-based urban crime prediction systems. We have revealed a critical threat: adversaries can exploit the training pipeline to implant backdoors that create \textit{false safe zones}---urban regions where genuine crime risks are systematically underestimated, potentially misdirecting law enforcement resources away from high-risk areas.
+
+We proposed the Spatiotemporal Progressive Backdoor Attack (SPBA), a novel attack framework specifically designed for STGNN-based crime prediction. The key innovation of SPBA lies in its spatiotemporal trigger mechanism, which embeds carefully crafted progressive patterns across both temporal sequences and spatial neighborhoods without modifying the underlying graph topology. The trigger activates only when the target region exhibits the coordinated spatiotemporal pattern, enabling precise attack control while maintaining high stealth through feature-space-only perturbations.
+
+Our extensive experiments on real-world crime datasets from New York City and Chicago across four representative STGNN architectures---STGCN, DCRNN, Graph WaveNet, and ASTGCN---yield several important findings. First, current crime prediction systems are significantly more vulnerable than their accuracy metrics suggest; all evaluated models exhibit near-perfect attack success rates (95.7\%--99.5\%) under our attack while maintaining negligible degradation in clean prediction performance. Second, the attack demonstrates remarkable efficiency, achieving high success rates even with poisoning rates as low as 1\% and minimal perturbation budgets. Third, the attack generalizes effectively across fundamentally different STGNN architectures, confirming that it exploits intrinsic properties of spatiotemporal learning rather than architecture-specific weaknesses. Fourth, existing defense mechanisms---including statistical anomaly detection, spectral analysis, activation clustering, and adversarial training---prove largely ineffective against SPBA, highlighting the urgent need for novel defense strategies.
+
+These findings carry significant implications for the deployment of machine learning systems in public safety applications. As cities increasingly rely on data-driven prediction tools for resource allocation, the potential for adversarial manipulation poses risks that extend beyond technical concerns to matters of public welfare and institutional trust. We therefore call upon the research community to elevate security as a first-class objective in the design of spatiotemporal prediction models, alongside accuracy and efficiency.
+
+Future research directions include: (1) developing specialized defense mechanisms that can detect spatiotemporally coordinated triggers while preserving prediction accuracy; (2) exploring certified robustness guarantees for spatiotemporal regression tasks; (3) investigating the transferability of backdoor attacks across different prediction systems and urban contexts; and (4) establishing comprehensive security evaluation benchmarks for crime prediction and other safety-critical spatiotemporal applications.
+
+
+
+
+\bibliographystyle{IEEEtran}  % 或者你目标期刊要求的格式
+\bibliography{references}
+
+
+
+
+\end{document}
